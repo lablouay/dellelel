@@ -124,7 +124,9 @@ function Menu({ route, props }) {
     onError
   })
 
-  const restaurantsCuisinsVariables = isShopType ? { latitude: location.latitude || null, longitude: location.longitude || null, shopType: collection } : {}
+  const restaurantsCuisinsVariables = isShopType
+    ? { latitude: location?.latitude || null, longitude: location?.longitude || null, shopType: collection }
+    : {}
 
   console.log('restaurantsCuisinsVariables::', restaurantsCuisinsVariables)
 

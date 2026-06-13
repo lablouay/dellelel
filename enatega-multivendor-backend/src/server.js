@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import http from "node:http";
+import os from "node:os";
 import cors from "cors";
 import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
@@ -155,11 +156,22 @@ wss.on("connection", (ws) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
+  const lanAddresses = Object.values(os.networkInterfaces())
+    .flat()
+    .filter((entry) => entry && entry.family === "IPv4" && !entry.internal)
+    .map((entry) => entry.address);
+
   console.log(`[backend] listening on http://localhost:${PORT}`);
   console.log("[backend] GraphQL endpoint: /graphql");
   console.log("[backend] WebSocket endpoint: /graphql");
   console.log("[backend] demo user: demo@enatega.local / 12345678");
+  if (lanAddresses.length) {
+    console.log("[backend] reachable on your LAN at:");
+    for (const address of lanAddresses) {
+      console.log(`  http://${address}:${PORT}/graphql`);
+    }
+  }
 });
 
 setInterval(() => {
@@ -341,6 +353,19 @@ function resolveField({ rootField, variables, currentUser, operationType }) {
         state.cuisines.splice(index, 1);
       }
       return true;
+    }
+    case "createrestaurant":
+      return createRestaurantFromInput(variables?.restaurant || {}, variables?.owner);
+    case "editrestaurant":
+      return editRestaurantFromInput(variables?.restaurant || variables?.restaurantInput || {});
+    case "deleterestaurant": {
+      const id = variables?.id;
+      const index = state.restaurants.findIndex((item) => String(item._id) === String(id));
+      if (index >= 0) {
+        const [removed] = state.restaurants.splice(index, 1);
+        return { _id: removed._id, isActive: false };
+      }
+      return { _id: id, isActive: false };
     }
     case "banners":
       return clone(state.banners);
@@ -1301,6 +1326,99 @@ function getTopRatedRestaurants() {
   return [...state.restaurants]
     .sort((left, right) => safeNumber(right.reviewAverage) - safeNumber(left.reviewAverage))
     .map((restaurant) => clone(restaurant));
+}
+
+function slugifyName(value) {
+  return String(value || "restaurant")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "restaurant";
+}
+
+function findVendorOwner(ownerId) {
+  const vendor = state.vendors.find((entry) => String(entry._id) === String(ownerId));
+  if (!vendor) return null;
+  return {
+    _id: vendor._id,
+    email: vendor.email,
+    isActive: vendor.isActive !== false,
+  };
+}
+
+function createRestaurantFromInput(restaurantInput, ownerId) {
+  const id = randomId("res");
+  const slug = slugifyName(restaurantInput.username || restaurantInput.name || id);
+  const openingTimes = createOpeningTimes();
+  const created = createRestaurantBase({
+    id,
+    name: restaurantInput.name || "New Restaurant",
+    slug,
+    address: restaurantInput.address || "",
+    location: restaurantInput.location?.coordinates || [10.1815, 36.8065],
+    deliveryTime: safeNumber(restaurantInput.deliveryTime, 30),
+    minimumOrder: safeNumber(restaurantInput.minimumOrder, 5),
+    rating: 4.5,
+    reviewCount: 0,
+    shopType: restaurantInput.shopType || "food",
+    cuisines: Array.isArray(restaurantInput.cuisines) ? restaurantInput.cuisines : [],
+    categories: [],
+    openingTimes,
+  });
+
+  if (restaurantInput.username) created.username = restaurantInput.username;
+  if (restaurantInput.password) created.password = restaurantInput.password;
+  if (restaurantInput.phone) created.phone = restaurantInput.phone;
+  if (restaurantInput.image) created.image = restaurantInput.image;
+  if (restaurantInput.logo) created.logo = restaurantInput.logo;
+  if (restaurantInput.salesTax !== undefined) created.tax = safeNumber(restaurantInput.salesTax, created.tax);
+  created.owner = findVendorOwner(ownerId) || {
+    _id: ownerId || "ven-1",
+    email: "vendor@enatega.local",
+    isActive: true,
+  };
+
+  state.restaurants.unshift(created);
+
+  const vendor = state.vendors.find((entry) => String(entry._id) === String(ownerId));
+  if (vendor) {
+    vendor.restaurants = Array.isArray(vendor.restaurants) ? vendor.restaurants : [];
+    vendor.restaurants.push({ _id: created._id });
+  }
+
+  return clone(created);
+}
+
+function editRestaurantFromInput(restaurantInput) {
+  const target = state.restaurants.find(
+    (restaurant) => String(restaurant._id) === String(restaurantInput._id),
+  );
+
+  if (!target) {
+    return clone(state.restaurants[0] || null);
+  }
+
+  if (restaurantInput.name !== undefined) target.name = restaurantInput.name;
+  if (restaurantInput.address !== undefined) target.address = restaurantInput.address;
+  if (restaurantInput.phone !== undefined) target.phone = restaurantInput.phone;
+  if (restaurantInput.image !== undefined) target.image = restaurantInput.image;
+  if (restaurantInput.logo !== undefined) target.logo = restaurantInput.logo;
+  if (restaurantInput.deliveryTime !== undefined) {
+    target.deliveryTime = safeNumber(restaurantInput.deliveryTime, target.deliveryTime);
+  }
+  if (restaurantInput.minimumOrder !== undefined) {
+    target.minimumOrder = safeNumber(restaurantInput.minimumOrder, target.minimumOrder);
+  }
+  if (restaurantInput.username !== undefined) target.username = restaurantInput.username;
+  if (restaurantInput.password !== undefined) target.password = restaurantInput.password;
+  if (restaurantInput.shopType !== undefined) target.shopType = restaurantInput.shopType;
+  if (restaurantInput.tax !== undefined) target.tax = safeNumber(restaurantInput.tax, target.tax);
+  if (restaurantInput.isAvailable !== undefined) target.isAvailable = restaurantInput.isAvailable;
+  if (restaurantInput.location?.coordinates) {
+    target.location = { coordinates: restaurantInput.location.coordinates };
+  }
+
+  return clone(target);
 }
 
 function getRecentOrderRestaurants(user) {

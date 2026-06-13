@@ -1,0 +1,51 @@
+diff --git a/node_modules/react-native-reanimated/android/build.gradle b/node_modules/react-native-reanimated/android/build.gradle
+index 2de3ca1..f24e125 100644
+--- a/node_modules/react-native-reanimated/android/build.gradle
++++ b/node_modules/react-native-reanimated/android/build.gradle
+@@ -256,6 +256,7 @@ android {
+                         "-DIS_NEW_ARCHITECTURE_ENABLED=${IS_NEW_ARCHITECTURE_ENABLED}",
+                         "-DIS_REANIMATED_EXAMPLE_APP=${IS_REANIMATED_EXAMPLE_APP}",
+                         "-DREANIMATED_VERSION=${REANIMATED_VERSION}",
++                        "-DCMAKE_OBJECT_PATH_MAX=1024",
+                         "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                 abiFilters (*reactNativeArchitectures())
+                 targets("reanimated", "worklets")
+@@ -270,7 +271,7 @@ android {
+     }
+     externalNativeBuild {
+         cmake {
+-            version = System.getenv("CMAKE_VERSION") ?: "3.22.1"
++            version = System.getenv("CMAKE_VERSION") ?: "3.31.6"
+             path "CMakeLists.txt"
+         }
+     }
+diff --git a/node_modules/react-native-reanimated/android/src/main/cpp/reanimated/CMakeLists.txt b/node_modules/react-native-reanimated/android/src/main/cpp/reanimated/CMakeLists.txt
+index c61b03a..18cd2e6 100644
+--- a/node_modules/react-native-reanimated/android/src/main/cpp/reanimated/CMakeLists.txt
++++ b/node_modules/react-native-reanimated/android/src/main/cpp/reanimated/CMakeLists.txt
+@@ -1,8 +1,8 @@
+ cmake_minimum_required(VERSION 3.8)
+ 
+-file(GLOB_RECURSE REANIMATED_COMMON_CPP_SOURCES CONFIGURE_DEPENDS
++file(GLOB_RECURSE REANIMATED_COMMON_CPP_SOURCES
+      "${COMMON_CPP_DIR}/reanimated/*.cpp")
+-file(GLOB_RECURSE REANIMATED_ANDROID_CPP_SOURCES CONFIGURE_DEPENDS
++file(GLOB_RECURSE REANIMATED_ANDROID_CPP_SOURCES
+      "${ANDROID_CPP_DIR}/reanimated/*.cpp")
+ 
+ find_package(ReactAndroid REQUIRED CONFIG)
+diff --git a/node_modules/react-native-reanimated/android/src/main/cpp/worklets/CMakeLists.txt b/node_modules/react-native-reanimated/android/src/main/cpp/worklets/CMakeLists.txt
+index ce128cf..bfafa6c 100644
+--- a/node_modules/react-native-reanimated/android/src/main/cpp/worklets/CMakeLists.txt
++++ b/node_modules/react-native-reanimated/android/src/main/cpp/worklets/CMakeLists.txt
+@@ -1,8 +1,8 @@
+ cmake_minimum_required(VERSION 3.8)
+ 
+-file(GLOB_RECURSE WORKLETS_COMMON_CPP_SOURCES CONFIGURE_DEPENDS
++file(GLOB_RECURSE WORKLETS_COMMON_CPP_SOURCES
+      "${COMMON_CPP_DIR}/worklets/*.cpp")
+-file(GLOB_RECURSE WORKLETS_ANDROID_CPP_SOURCES CONFIGURE_DEPENDS
++file(GLOB_RECURSE WORKLETS_ANDROID_CPP_SOURCES
+      "${ANDROID_CPP_DIR}/worklets/*.cpp")
+ 
+ # Consume shared libraries and headers from prefabs

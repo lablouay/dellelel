@@ -1,0 +1,20 @@
+diff --git a/node_modules/react-native-gesture-handler/android/build.gradle b/node_modules/react-native-gesture-handler/android/build.gradle
+index 81e011b..9b1c8be 100644
+--- a/node_modules/react-native-gesture-handler/android/build.gradle
++++ b/node_modules/react-native-gesture-handler/android/build.gradle
+@@ -126,6 +126,7 @@ android {
+                     arguments "-DREACT_NATIVE_DIR=${REACT_NATIVE_DIR}",
+                         "-DREACT_NATIVE_MINOR_VERSION=${REACT_NATIVE_MINOR_VERSION}",
+                         "-DANDROID_STL=c++_shared",
++                        "-DCMAKE_OBJECT_PATH_MAX=1024",
+                         "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                     abiFilters (*reactNativeArchitectures())
+                 }
+@@ -141,6 +142,7 @@ android {
+     if (isNewArchitectureEnabled()) {
+         externalNativeBuild {
+             cmake {
++                version "3.31.6"
+                 path "src/main/jni/CMakeLists.txt"
+             }
+         }

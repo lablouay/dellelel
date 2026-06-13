@@ -1,0 +1,20 @@
+diff --git a/node_modules/react-native-screens/android/build.gradle b/node_modules/react-native-screens/android/build.gradle
+index fd925f2..9693e8d 100644
+--- a/node_modules/react-native-screens/android/build.gradle
++++ b/node_modules/react-native-screens/android/build.gradle
+@@ -133,6 +133,7 @@ android {
+         externalNativeBuild {
+             cmake {
+                 arguments "-DANDROID_STL=c++_shared",
++                        "-DCMAKE_OBJECT_PATH_MAX=1024",
+                         "-DRNS_NEW_ARCH_ENABLED=${IS_NEW_ARCHITECTURE_ENABLED}",
+                         "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+             }
+@@ -144,6 +145,7 @@ android {
+     }
+     externalNativeBuild {
+         cmake {
++            version "3.31.6"
+             path "CMakeLists.txt"
+         }
+     }

@@ -1,0 +1,20 @@
+diff --git a/node_modules/expo-modules-core/android/build.gradle b/node_modules/expo-modules-core/android/build.gradle
+index 30b19b7..6a4e72e 100644
+--- a/node_modules/expo-modules-core/android/build.gradle
++++ b/node_modules/expo-modules-core/android/build.gradle
+@@ -86,6 +86,7 @@ android {
+         abiFilters(*reactNativeArchitectures())
+         arguments "-DANDROID_STL=c++_shared",
+           "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
++          "-DCMAKE_OBJECT_PATH_MAX=1024",
+           "-DREACT_NATIVE_DIR=${expoModuleExtension.reactNativeDir}",
+           "-DREACT_NATIVE_TARGET_VERSION=${expoModuleExtension.reactNativeVersion.minor}",
+           "-DUSE_HERMES=${USE_HERMES}",
+@@ -97,6 +98,7 @@ android {
+ 
+   externalNativeBuild {
+     cmake {
++      version "3.31.6"
+       path "CMakeLists.txt"
+     }
+   }

@@ -61,6 +61,7 @@
     "android": {
       "versionCode": 118,
       "package": "com.enatega.multivendor",
+      "usesCleartextTraffic": true,
       "userInterfaceStyle": "automatic",
       "googleServicesFile": "./google-services.json",
       "splash": {
